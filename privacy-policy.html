@@ -39,6 +39,7 @@
    - contact        : 문의 이메일
    - collectsLocation : 위치 정보를 사용하면 true
    - collectsAds      : AdMob 등 광고를 사용하면 true
+   - collectsAnalytics : Firebase Analytics·Crashlytics(이용 통계·오류 보고)를 사용하면 true
    - localData      : 기기 내부에 저장하는 데이터 설명 (예: '즐겨찾기 등 사용자의 설정')
                       기기 저장 데이터가 없으면 null 또는 생략
    - sdks           : 사용하는 제3자 SDK 목록 [{ name, role, url }]
@@ -48,14 +49,19 @@
 const APPS = {
   petmap: {
     name: "펫맵(PetMap)",
-    effectiveDate: "2026년 6월 25일",
+    effectiveDate: "2026년 12월 4일",
     summary: "반려동물 동반 가능 장소를 지도에서 찾아주는 서비스입니다.",
     contact: "kimdev0821@gmail.com",
     collectsLocation: true,
     collectsAds: true,
+    collectsAnalytics: true,
     localData: "즐겨찾기 등 사용자의 설정",
     sdks: [
       { name: "Google AdMob", role: "광고 제공",
+        url: "https://policies.google.com/privacy" },
+      { name: "Google Firebase Analytics", role: "앱 이용 통계 분석",
+        url: "https://policies.google.com/privacy" },
+      { name: "Google Firebase Crashlytics", role: "비정상 종료·오류 보고",
         url: "https://policies.google.com/privacy" },
       { name: "NAVER 지도 SDK", role: "지도 표시 및 위치 기능",
         url: "https://www.navercorp.com/utils/policiesView?type=privacy" },
@@ -71,6 +77,7 @@ const APPS = {
     contact: "kimdev0821@gmail.com",
     collectsLocation: false,
     collectsAds: true,
+    collectsAnalytics: false,
     localData: null,
     sdks: [
       { name: "Google AdMob", role: "광고 제공",
@@ -115,12 +122,22 @@ function render(app) {
     items.push(`<li><strong>광고 식별자(AAID) 등 광고 관련 정보</strong>: 앱 내 광고 제공·측정을 위해
       Google AdMob SDK가 광고 식별자와 기기·이용 정보를 수집·이용할 수 있습니다.</li>`);
   }
+  if (app.collectsAnalytics) {
+    items.push(`<li><strong>앱 이용 통계 및 오류 정보</strong>: 앱 품질 개선과 오류 수정을 위해
+      Google Firebase SDK(Analytics·Crashlytics)가 앱 설치 식별자 등 기기 식별자, 기기 모델·OS 버전,
+      화면 조회·실행 횟수 등 앱 이용 기록, 비정상 종료 로그와 진단 정보를 수집합니다. 이 정보는
+      Google 서버로 전송되며, 이름·연락처 등 개인을 직접 식별하는 정보는 포함하지 않습니다.</li>`);
+  }
   if (app.localData) {
     items.push(`<li><strong>기기 내 저장 데이터</strong>: ${esc(app.localData)}은(는) 기기 내부 저장소에만
       저장되며 외부로 전송되지 않습니다. 앱을 삭제하면 함께 삭제됩니다.</li>`);
   }
   if (items.length) parts.push(`<ul>${items.join("")}</ul>`);
   parts.push(`<p>본 앱은 자체 서버를 운영하지 않으며, 위 정보 외의 개인정보를 별도로 수집·보관하지 않습니다.</p>`);
+  if (app.collectsAds || app.collectsAnalytics) {
+    parts.push(`<p>위 제3자 SDK는 통신 과정에서 IP 주소를 처리하며, 이를 통해 대략적인 지역(국가·도시 수준)이
+      추정될 수 있습니다.</p>`);
+  }
 
   /* 2. 제3자 SDK */
   if (sdks.length) {
@@ -134,9 +151,10 @@ function render(app) {
 
   /* 3. 보유 및 파기 */
   parts.push(`<h2>3. 보유 및 파기</h2>`);
-  let keepText = "앱 운영자는 개인정보를 서버에 수집·보관하지 않습니다.";
+  let keepText = "앱 운영자는 자체 서버에 개인정보를 수집·보관하지 않습니다.";
   if (app.localData) keepText += " 기기 내 저장 데이터는 앱 삭제 시 모두 파기됩니다.";
   if (app.collectsLocation) keepText += " 위치 정보는 저장하지 않고 이용 즉시 폐기됩니다.";
+  if (app.collectsAnalytics) keepText += " 이용 통계와 오류 정보는 Google Firebase에 보관되며, Google의 보존 정책에 따라 일정 기간 후 자동 삭제됩니다.";
   parts.push(`<p>${keepText}</p>`);
 
   /* 4. 이용자의 권리 */
