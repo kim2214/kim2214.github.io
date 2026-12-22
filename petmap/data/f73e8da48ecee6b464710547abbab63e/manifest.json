@@ -1,8 +1,8 @@
 {
-  "dataDate": "2026-12-18",
-  "file": "petmap-2026-12-18.db.gz",
-  "sha256": "4f865d40e0150f328a9bb6680a6f923473c37a3b7bd8afe1c20b46ea661253a8",
-  "size": 6655625,
-  "placeCount": 31418,
+  "dataDate": "2026-12-22",
+  "file": "petmap-2026-12-22.db.gz",
+  "sha256": "5aaac7de565609ec29dc5f2a130432d162587a62f069a8130209439207afc9c9",
+  "size": 6578179,
+  "placeCount": 31097,
   "revision": 1
 }
